@@ -1078,7 +1078,7 @@ class TSMixUp(Dataset):
             abscisse = 0
             scale = random.choice([1, 2, 5, 10, 50])
             sign = random.choice([-1, 1])
-            x_ctx = get_xs(seq_len=seq_len, start=1)  # éviter log(0)
+            x_ctx = get_xs(seq_len=seq_len, start=1)  # avoid log(0)
             ctx = abscisse + sign * torch.log(x_ctx * scale)
             self.logarithmic.append(ctx.float())
 
@@ -1132,7 +1132,7 @@ class SyntheticGPTimeSeriesDataset(Dataset):
     def __init__(self, file_path="synthetic_timeseries_gp.npy", seq_len=1024):
 
         if not os.path.exists(file_path):
-            generate_gp_dataset(size=seq_len)
+            generate_gp_dataset(file_path, size=seq_len)
 
         self.data = np.load(file_path)
         self.data = torch.tensor(self.data, dtype=torch.float32)
@@ -1179,7 +1179,7 @@ def artificial_dataset(
 #### Helpers for GP dataset generation ####
 
 
-def generate_gp_dataset(size=1056):
+def generate_gp_dataset(file_path, size=1056):
 
     import random
     from multiprocessing import cpu_count
@@ -1275,6 +1275,7 @@ def generate_gp_dataset(size=1056):
         )
 
     np_array = np.array(results, dtype=np.float32)  # shape: (total_samples, 1056)
-    np.save("../data/synthetic_timeseries_gp.npy", np_array)
+    os.makedirs(os.path.dirname(os.path.abspath(file_path)), exist_ok=True)
+    np.save(file_path, np_array)
 
     print(f"Finished Gaussian Process Time Series Generation.")

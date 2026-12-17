@@ -4,7 +4,7 @@ import math
 from einops import rearrange
 from rotary_embedding_torch import RotaryEmbedding
 
-from model.training.revin import CausalRevIN
+from model.V1.training.revin import CausalRevIN
 
 
 class ResidualBlock(nn.Module):

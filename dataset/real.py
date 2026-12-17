@@ -47,7 +47,7 @@ def finite_segments(x, min_len):
 class ArrowSeries:
     def __init__(self, path):
         table = datasets.load_from_disk(str(path))
-        assert table._indices is None, "table réordonnée non gérée"
+        assert table._indices is None, "reordered tables are not supported"
         self.values, starts, ends, rows, chunks = [], [], [], [], []
         n_rows = 0
         for k, array in enumerate(table.data.column("target").chunks):
@@ -114,7 +114,7 @@ class RealDataset(Dataset):
 
         names, incomplete = find_sources(self.path)
         if incomplete:
-            warnings.warn(f"jeux incomplets ignorés : {incomplete}")
+            warnings.warn(f"incomplete datasets ignored: {incomplete}")
         self.excluded = sorted(set(names) & set(exclude))
         self.sources = [n for n in names if n not in self.excluded]
         self.report = []
@@ -123,10 +123,10 @@ class RealDataset(Dataset):
         families = {}
         for name in self.sources:
             families.setdefault(family_name(name), []).append(name)
-        for family in tqdm(families, desc=f"Lecture de {self.path.name}"):
+        for family in tqdm(families, desc=f"Reading {self.path.name}"):
             self._read_family(family, families[family])
 
-        assert self._segments, f"aucune série utilisable dans {self.path}"
+        assert self._segments, f"no usable series in {self.path}"
         table = np.concatenate(self._segments)
         del self._segments
         self.buffer_id, self.start, self.length, self.stride, self.group_list = table.T
@@ -137,7 +137,7 @@ class RealDataset(Dataset):
 
     def _fail(self, name, error):
         message = f"{type(error).__name__}: {error}"
-        warnings.warn(f"jeu '{name}' ignoré, {message}")
+        warnings.warn(f"dataset '{name}' ignored, {message}")
         self.report.append(dict(family=family_name(name), name=name, error=message))
 
     def _read_family(self, family, names):
@@ -229,10 +229,10 @@ class RealDataset(Dataset):
         total = {c: sum(t[c] for t in totals.values()) for c in columns}
         print(f"{'TOTAL':<34}" + "".join(f"{total[c]:>12}" for c in columns))
         memory = sum(b.nbytes for b in self._buffers) / 1e9
-        print(f"familles utilisées : {len(used)}/{len(totals)} | mémoire : {memory:.1f} Go")
-        print(f"jeux exclus : {self.excluded}")
+        print(f"families used: {len(used)}/{len(totals)} | memory: {memory:.1f} GB")
+        print(f"excluded datasets: {self.excluded}")
         for r in errors:
-            print(f"ERREUR {r['name']} : {r['error']}")
+            print(f"ERROR {r['name']}: {r['error']}")
 
     def __len__(self):
         return int(self.n_window_list[-1])

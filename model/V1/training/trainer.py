@@ -2,9 +2,9 @@ import lightning as L
 import torch
 from lightning.pytorch.utilities import grad_norm
 
-from model.training.muon import MuonAdamW
-from model.training.loss import MultiQuantileLoss
-from model.training.modules import PatchFM
+from model.V1.training.muon import MuonAdamW
+from model.V1.training.loss import MultiQuantileLoss
+from model.V1.training.modules import PatchFM
 
 
 class PatchFMLit(L.LightningModule):

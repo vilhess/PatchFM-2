@@ -132,7 +132,7 @@ The rest of this document describes PatchFM-2.
 A context of length $w$ is split into patches of length $P_{len} = 32$. Given the patches $x_{p_1}, \ldots, x_{p_i}$, the model predicts the next patch $x_{p_{i+1}}$ at each position $i$, using only past patches. It outputs the quantiles $\{\hat{x}_{p_{i+1}}^{(q)}: q \in \mathcal{Q}\}$ with $\mathcal{Q} = \{0.1, 0.2, \ldots, 0.9\}$. The median ($q=0.5$) is the point forecast.
 
 ### Architecture
-- **Causal RevIN**: each patch is normalized with the mean and standard deviation of the values observed up to and including that patch, then passed through $\sinh^{-1}$. Forecasts are mapped back to the original scale with the same statistics.
+- **Causal RevIN**: each patch is normalized with the mean and standard deviation of the values up to and including that patch, then passed through $\sinh^{-1}$. Forecasts are mapped back to the original scale with the same statistics.
 - **Input projection**: residual MLP (SiLU), $\mathbb{R}^{P_{len}} \to \mathbb{R}^{dim}$
 - **Transformer blocks**: pre-RMSNorm, causal multi-head attention (RoPE, QK-Norm, per-dimension query scaling, sigmoid gate) and SwiGLU feed-forward network, with residual connections
 - **Output projection**: residual MLP, $\mathbb{R}^{dim} \to \mathbb{R}^{P_{len} \times |\mathcal{Q}|}$
@@ -141,7 +141,7 @@ A context of length $w$ is split into patches of length $P_{len} = 32$. Given th
 ### Contiguous patch masking
 PatchFM-2 is trained with contiguous patch masking, introduced by [TiRex](https://arxiv.org/abs/2505.23719). In each training window, a random span of 1 to 4 consecutive patches is replaced by a learned mask token and excluded from the normalization statistics. The first 3 patches are never masked. The model still predicts the next patch at every position, so it has to forecast patches while the ones just before them are hidden.
 
-At inference, appending up to 4 mask tokens after the context gives up to 5 patches (160 steps) in one forward pass. The same token stands for patches that are entirely missing.
+At inference, appending up to 4 mask tokens after the context gives up to 5 patches (160 steps) in one forward pass. The same token is used for patches that are entirely missing (see [Inference](#inference)).
 
 ### Loss
 Multi-quantile (pinball) loss, computed in the normalized space and averaged over positions, patch elements and quantiles. For a residual $u = x - \hat{x}^{(q)}$:
@@ -150,7 +150,7 @@ $$\rho_q(u) = \begin{cases} q\,u, & u \ge 0,\\ (q-1)\,u, & u < 0. \end{cases}$$
 ## Inference
 
 - **Context**: longer contexts are truncated to the last 1024 steps. Short contexts are left-padded to at least 3 patches. The window of 32 patches is shared by the context and the patches being predicted, so the oldest patches are dropped when needed.
-- **Missing values**: isolated gaps are filled by linear interpolation and fully missing patches are replaced by the mask token. If the context ends with missing values, the forecast starts from the last observed value and the steps in between are skipped.
+- **Missing values**: gaps are filled by linear interpolation, then fully missing patches are replaced by the mask token, except among the first 3 patches. Unlike the patches masked during training, interpolated values are included in the normalization statistics. If the context ends with missing values, the forecast starts from the last observed value and the steps in between are skipped.
 - **KV-cache**: keys and values are cached between steps as long as the window does not slide.
 - **Flip-equivariance** ([Reverso](https://arxiv.org/pdf/2602.17634v1)): optionally average the forecasts of the series and of its negation, at the cost of doubling the batch size:
 $$y = \frac{1}{2} \left( f(x) - f(-x) \right)$$
@@ -183,7 +183,7 @@ With `BS` the batch size, `Q` the number of quantiles and `S` the number of step
 
 ## Training
 
-1. Set the dataset paths in `dataset/get_data.py`.
+1. Set the dataset paths in `dataset/get_data.py`. The Chronos datasets can be downloaded and converted with `download_chronos_datasets_and_process()` from `dataset/chronosdata.py`. The HyPrior and Gaussian process series are generated on the first run if their files are missing, which can take a long time.
 2. Adjust `configs/model_config.py` and `configs/train_config.py` if needed.
 3. Run `python training.py`.
 
@@ -221,9 +221,10 @@ Training uses `torch.optim.Muon`, which requires PyTorch 2.9 or later. Random si
   - `get_data.py`: training mixture
   - `real.py`: real datasets (GIFT-Eval pretraining, BOOM)
   - `chronosdata.py`: Chronos synthetic datasets, with download functions
-  - `hyprior.py`: HyPrior dataset
+  - `hyprior.py`: HyPrior dataset, generated with the code in `hyprior/`
   - `artificial.py`, `synthetic.py`: artificial and synthetic signals
   - `mixup.py`: mixup within and across datasets
+- `assets/`: figures used in this README
 - `training.py`: training script
 - `tuto.ipynb`: inference tutorial
 

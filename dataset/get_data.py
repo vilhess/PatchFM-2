@@ -23,7 +23,7 @@ def get_dataset(seq_len=1024):
     kernel_synth = ChronosDataset(file_path="path/to/chronos_numpy/training_corpus_kernel_synth_1m.npz")
     boom = RealDataset(input_len=seq_len, max_samples=40, path="path/to/boom")
 
-    mixup = ChronosDataset_mmap("path/to/chronos_numpy/training_corpus_tsmixup_10m_clean.npy", "path/to/chronos_numpy/training_corpus_tsmixup_10m_clean_shape.npy" )
+    mixup = ChronosDataset_mmap("path/to/chronos_numpy/training_corpus_tsmixup_10m.npy", "path/to/chronos_numpy/training_corpus_tsmixup_10m_shape.npy")
     mixup_1 = InnerMixUP(kernel_synth, K=4, alpha=1.5, n_samples=200_000)
     mixup_2 = InterMixup([gift_pretrain, kernel_synth], K=4, alpha=1.5, n_samples=200_000)
     mixup_3 = InnerMixUP(gift_pretrain, K=4, alpha=1.5, n_samples=200_000)
@@ -52,7 +52,7 @@ def get_dataset_leakage(seq_len=1024):
     boom = RealDataset(input_len=seq_len, max_samples=40, path="path/to/boom")
     kernel_synth = ChronosDataset(file_path="path/to/chronos_numpy/training_corpus_kernel_synth_1m.npz")
 
-    mixup = ChronosDataset_mmap("path/to/chronos_numpy/training_corpus_tsmixup_10m_clean.npy", "path/to/chronos_numpy/training_corpus_tsmixup_10m_clean_shape.npy" )
+    mixup = ChronosDataset_mmap("path/to/chronos_numpy/training_corpus_tsmixup_10m.npy", "path/to/chronos_numpy/training_corpus_tsmixup_10m_shape.npy")
 
     mixup_1 = InnerMixUP(kernel_synth, K=4, alpha=1.5, n_samples=200_000)
     mixup_2 = InterMixup([gift_pretrain, kernel_synth], K=4, alpha=1.5, n_samples=200_000)

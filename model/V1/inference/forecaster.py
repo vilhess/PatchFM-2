@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 from einops import rearrange
 
-from model.inference.modules import (
+from model.V1.inference.modules import (
     CausalRevIN,
     PatchFM,
     ResidualBlock,
@@ -11,7 +11,7 @@ from model.inference.modules import (
     quantile_widths,
     monotone_quantiles
 )
-from model.inference.utils import flip_last_dim
+from model.V1.inference.utils import flip_last_dim
 
 
 # --- Forecaster Model ---
@@ -43,10 +43,10 @@ class Forecaster(nn.Module):
         if config["load_from_hub"]:
             if config["full_leakage"]:
                 print("Loading leaked model from HuggingFace Hub...")
-                base_model = PatchFM.from_pretrained("vilhess/PatchFM-Leakage")
+                base_model = PatchFM.from_pretrained("vilhess/PatchFM-1-Leakage")
             else:
                 print("Loading base model from HuggingFace Hub...")
-                base_model = PatchFM.from_pretrained("vilhess/PatchFM")
+                base_model = PatchFM.from_pretrained("vilhess/PatchFM-1")
 
             self._init_from_base(base_model)
 
