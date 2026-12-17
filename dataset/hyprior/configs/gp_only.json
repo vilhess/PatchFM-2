@@ -1,0 +1,7 @@
+{
+ "length": 1024,
+ "family_weights": {
+  "gp": 1.0
+ },
+ "replace_family_weights": true
+}

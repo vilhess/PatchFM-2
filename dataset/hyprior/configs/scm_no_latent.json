@@ -1,0 +1,11 @@
+{
+ "length": 1024,
+ "family_weights": {
+  "temporal_scm": 1.0
+ },
+ "replace_family_weights": true,
+ "scm": {
+  "min_nodes": 1,
+  "max_nodes": 1
+ }
+}

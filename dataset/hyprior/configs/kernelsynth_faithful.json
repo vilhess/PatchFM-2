@@ -1,0 +1,21 @@
+{
+ "length": 1024,
+ "family_weights": {
+  "kernelsynth": 1.0
+ },
+ "replace_family_weights": true,
+ "quality": {
+  "enabled": false
+ },
+ "observation": {
+  "p_integrate": 0,
+  "p_overlay_season": 0,
+  "p_overlay_trend": 0,
+  "p_positive": 0,
+  "p_counts": 0,
+  "p_quantize": 0,
+  "p_censor": 0,
+  "p_meas_noise": 0,
+  "p_offset": 0
+ }
+}

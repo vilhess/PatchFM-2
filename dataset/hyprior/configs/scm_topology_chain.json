@@ -1,0 +1,12 @@
+{
+ "length": 1024,
+ "family_weights": {
+  "temporal_scm": 1.0
+ },
+ "replace_family_weights": true,
+ "scm": {
+  "topology_weights": {
+   "chain": 1.0
+  }
+ }
+}
