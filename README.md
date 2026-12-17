@@ -24,14 +24,14 @@ PatchFM-2 is deployed on the [TS-Arena benchmark](https://ts-arena.live) under t
 ### From the pip package
 
 ```bash
-pip install "patchfm>=3.4.0"
+pip install "patchfm>=4.0.0"
 ```
 
 ```python
 import torch
 from patchfm import load_model
 
-model = load_model("v2")  # PatchFM-2; use "v1" for PatchFM-1
+model = load_model()  # PatchFM-2; use load_model("v1") for PatchFM-1
 
 seq = torch.randn(4, 1024)  # (batch, time)
 pred_median, pred_quantiles = model(
@@ -48,7 +48,7 @@ pred_median, pred_quantiles = model(
 - Missing values can be passed as `NaN`.
 - To load local PatchFM-2 weights: `load_model("v2", ckpt_path="path/to/PatchFM-2.pt")`.
 
-> **Note:** `from patchfm import Forecaster, PatchFMConfig` still works and loads PatchFM-1, so code written for earlier releases gives the same forecasts.
+> **Note:** since version 4.0.0, `from patchfm import Forecaster, PatchFMConfig` loads PatchFM-2. In earlier releases it loaded PatchFM-1, which is now available with `load_model("v1")` or `from patchfm.v1 import Forecaster, PatchFMConfig`.
 
 ### From source
 
