@@ -15,7 +15,7 @@ A concise, reproducible recipe for training a transformer-based, patch-to-patch 
 | Max context | 1024 steps | 1024 steps |
 | Steps per forward pass | 32 | up to 160 |
 
-Both models were trained without the evaluation data of GIFT-Eval. Their training data includes BOOM (see [Datasets](#datasets)).
+Both models were trained without the evaluation data of GIFT-Eval. PatchFM-1's training data includes BOOM (see [Datasets](#datasets)).
 
 PatchFM-2 is deployed on the [TS-Arena benchmark](https://ts-arena.live) under the name `LITIS/PatchFM-Large`. Earlier forecasts under this name come from PatchFM-1.
 
